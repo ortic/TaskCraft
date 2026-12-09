@@ -3381,5 +3381,7 @@
   "Comes along: the description, the workflow with its statuses and allowed moves, issue types, custom fields with their choices, resolutions, components, releases, sprints, icon, colour and settings such as estimation. You become the new project’s admin.": "Übernommen werden: die Beschreibung, der Workflow mit seinen Status und erlaubten Übergängen, Vorgangstypen, benutzerdefinierte Felder mit ihren Auswahlwerten, Lösungen, Komponenten, Releases, Sprints, Symbol, Farbe und Einstellungen wie die Schätzung. Sie werden Admin des neuen Projekts.",
   "Copy of {name}": "Kopie von {name}",
   "Copy the issues too — with their history, comments, time logs, files, links, sub-tasks and tests": "Auch die Vorgänge kopieren – mit Verlauf, Kommentaren, Zeiterfassungen, Dateien, Verknüpfungen, Unteraufgaben und Tests",
-  "Issue keys look like {key}-1.": "Vorgangsschlüssel sehen aus wie {key}-1."
+  "Issue keys look like {key}-1.": "Vorgangsschlüssel sehen aus wie {key}-1.",
+  "Ctrl+Enter to save · @ mentions · # issues · paste or drop files": "Ctrl+Enter zum Speichern · @ erwähnt Personen · # verweist auf Vorgänge · Dateien einfügen oder hineinziehen",
+  "image": "Bild"
 }

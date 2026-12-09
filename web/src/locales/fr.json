@@ -3441,5 +3441,7 @@
   "Comes along: the description, the workflow with its statuses and allowed moves, issue types, custom fields with their choices, resolutions, components, releases, sprints, icon, colour and settings such as estimation. You become the new project’s admin.": "Sont repris : la description, le workflow avec ses statuts et transitions autorisées, les types de tickets, les champs personnalisés avec leurs choix, les résolutions, les composants, les versions, les sprints, l’icône, la couleur et les paramètres comme l’estimation. Vous devenez admin du nouveau projet.",
   "Copy of {name}": "Copie de {name}",
   "Copy the issues too — with their history, comments, time logs, files, links, sub-tasks and tests": "Copier aussi les tickets — avec leur historique, commentaires, temps saisis, fichiers, liens, sous-tâches et tests",
-  "Issue keys look like {key}-1.": "Les clés des tickets ressemblent à {key}-1."
+  "Issue keys look like {key}-1.": "Les clés des tickets ressemblent à {key}-1.",
+  "Ctrl+Enter to save · @ mentions · # issues · paste or drop files": "Ctrl+Enter pour enregistrer · @ mentionne · # tickets · collez ou déposez des fichiers",
+  "image": "image"
 }

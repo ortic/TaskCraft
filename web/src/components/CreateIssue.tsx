@@ -1,10 +1,11 @@
 import { t } from '../i18n'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, type Issue, type Priority } from '../api'
 import { Lozenge, Modal, useProject, useProjects, useToast } from '../ui'
 import { TypeIcon } from '../icons'
-import { RichText, EMPTY_DOC, isEmptyDoc } from './Editor'
+import { RichText, EMPTY_DOC, isEmptyDoc, type Placed } from './Editor'
+import { blobUrls, replaceUrls, useUploads } from './uploads'
 import { DateValue, LabelsEditor, ParentPicker, PersonPicker, PriorityPicker, SecurityPicker } from './fields'
 import { refreshIssues } from './IssueView'
 import { FieldInput, isFilled, requirementLabel, toFields } from './Transition'
@@ -58,6 +59,18 @@ export default function CreateIssue({ defaults, onClose, onCreated }: { defaults
   const [title, setTitle] = useState('')
   const [desc, setDesc] = useState<any>(null)
   const [descKey, setDescKey] = useState(0)
+  // files put into the description: shown from the browser until the issue exists, then attached
+  const { allowed, attach } = useUploads()
+  const pending = useRef(new Map<string, File>())
+  useEffect(() => () => pending.current.forEach((_, url) => URL.revokeObjectURL(url)), [])
+  const hold = async (files: File[]): Promise<Placed[]> => {
+    if (!allowed(files)) return []
+    return files.map((f) => {
+      const url = URL.createObjectURL(f)
+      pending.current.set(url, f)
+      return { name: f.name, mime: f.type, url }
+    })
+  }
   const [assignee, setAssignee] = useState<{ id: string; name: string } | null>(null)
   const [priority, setPriority] = useState<Priority>('medium')
   const [labels, setLabels] = useState<string[]>([])
@@ -124,6 +137,13 @@ export default function CreateIssue({ defaults, onClose, onCreated }: { defaults
       if (defaults?.sprintId !== undefined && project.kind === 'scrum') body.sprintId = defaults.sprintId
       const created = await api.post<Issue>('/issues', body)
       if (defaults?.statusId && defaults.statusId !== created.status.id) await api.patch(`/issues/${created.key}`, { statusId: defaults.statusId })
+      const used = [...blobUrls(body.description)].filter((u) => pending.current.has(u))
+      if (used.length) {
+        const placed = await attach(created.key, used.map((u) => pending.current.get(u)!), true)
+        // (a file that couldn't be attached leaves its name)
+        const urls = new Map(used.map((u, i) => [u, placed[i]?.url ?? '']))
+        await api.patch(`/issues/${created.key}`, { description: replaceUrls(body.description, urls) })
+      }
       try {
         localStorage.setItem(LAST_PROJECT, project.key)
       } catch {
@@ -235,7 +255,7 @@ export default function CreateIssue({ defaults, onClose, onCreated }: { defaults
       </div>
       <div className="field">
         <span className="field-label">{t('Description')}</span>
-        <RichText key={`${descKey}-${projectKey}`} boxed value={desc ?? EMPTY_DOC} onChange={setDesc} placeholder={t('Context, acceptance criteria… @ mentions, # issues')} />
+        <RichText key={`${descKey}-${projectKey}`} boxed value={desc ?? EMPTY_DOC} onChange={setDesc} upload={hold} placeholder={t('Context, acceptance criteria… @ mentions, # issues')} />
       </div>
       {project && (
         <div className="row-wrap" style={{ gap: 16 }}>

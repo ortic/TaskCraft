@@ -126,6 +126,29 @@ fn wiki(text: &str, names: &dyn Names, files: &HashMap<String, Uuid>) -> Value {
     doc
 }
 
+/// Textile references (`!file.png!`, `attachment:file`) left in Markdown texts — Redmine writes
+/// them when a project changed its text format, or pasted screenshots that way — as Markdown, but
+/// only those naming one of the text's files.
+fn textile_refs(s: &str, files: &HashMap<String, Uuid>) -> String {
+    static IMAGE: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(^|[^\w!\]\\])!(?:[<>=]|\{[^}\n]*\})*([^\s!(){}\[\]][^!\n(){}\[\]]*?)(?:\(([^)\n]*)\))?!").expect("pattern"));
+    static ATTACHMENT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"(^|[\s(])attachment:(?:"([^"\n]+)"|([^\s"]*[^\s".,;:!?)]))"#).expect("pattern"));
+    let file = |name: &str| files.get(name).or_else(|| files.get(&name.replace("%20", " ")));
+    let s = IMAGE.replace_all(s, |c: &Captures| match file(c[2].trim()) {
+        Some(id) => format!("{}![{}](/api/attachments/{id})", &c[1], c.get(3).map_or("image", |m| m.as_str())),
+        None => c[0].to_string(),
+    });
+    ATTACHMENT
+        .replace_all(&s, |c: &Captures| {
+            let name = c.get(2).or(c.get(3)).map_or("", |m| m.as_str());
+            match file(name) {
+                Some(id) => format!("{}[{name}](/api/attachments/{id})", &c[1]),
+                None => c[0].to_string(),
+            }
+        })
+        .into_owned()
+}
+
 /// Markdown (as GitHub, GitLab and others write it) as a document.
 fn markdown(text: &str, names: &dyn Names, files: &HashMap<String, Uuid>, project: &str) -> Value {
     static COMMENT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?s)<!--.*?-->").expect("pattern"));
@@ -143,6 +166,9 @@ fn markdown(text: &str, names: &dyn Names, files: &HashMap<String, Uuid>, projec
         format!("![{alt}]({})", &c[1])
     });
     let mut s = BR.replace_all(&s, "\n").into_owned();
+    if !files.is_empty() {
+        s = textile_refs(&s, files);
+    }
     // attachments: full addresses wherever they are, file names only where links point
     let mut refs: Vec<(&String, &Uuid)> = files.iter().filter(|(k, _)| k.contains("://") || k.starts_with('/')).collect();
     refs.sort_by_key(|r| std::cmp::Reverse(r.0.len()));
@@ -348,6 +374,21 @@ mod tests {
         assert!(json.contains("a@b.com"));
         assert!(json.contains("https://example.com/#12"), "{json}");
         assert!(!json.contains(OPEN), "{json}");
+    }
+
+    #[test]
+    fn textile_references_in_markdown() {
+        let files = HashMap::from([("shot 1.png".to_string(), Uuid::nil()), ("log.txt".to_string(), Uuid::max())]);
+        let md = "Before:\n!shot 1.png!\n!>shot%201.png(The screen)! Wow! and !other.png! stay, see attachment:log.txt and attachment:\"log.txt\".";
+        let doc = rich(&Text::new(md, Format::Markdown), Format::Markdown, &People, &files, "p1");
+        let json = doc.to_string();
+        let image = format!(r#"{{"attrs":{{"alt":"image","src":"/api/attachments/{}"}},"type":"image"}}"#, Uuid::nil());
+        assert!(json.contains(&image), "{json}");
+        assert!(json.contains(r#""alt":"The screen""#), "{json}");
+        assert!(json.contains("!other.png!"), "{json}");
+        assert!(json.contains("Wow!"), "{json}");
+        assert_eq!(json.matches(&format!("/api/attachments/{}", Uuid::max())).count(), 2, "{json}");
+        assert!(!json.contains("attachment:"), "{json}");
     }
 
     #[test]

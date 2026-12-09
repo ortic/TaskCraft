@@ -1,8 +1,10 @@
 // Rich text for descriptions and comments (Tiptap): formatting, task lists, links, @people and
-// #issue references. Stored as ProseMirror JSON.
+// #issue references, pictures and files pasted or dropped in (uploaded as attachments). Stored as
+// ProseMirror JSON.
 import { t } from '../i18n'
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
-import { useEditor, EditorContent, ReactRenderer, type Editor } from '@tiptap/react'
+import { useEditor, EditorContent, ReactRenderer, mergeAttributes, type Editor } from '@tiptap/react'
+import Image from '@tiptap/extension-image'
 import StarterKit from '@tiptap/starter-kit'
 import { TaskList, TaskItem } from '@tiptap/extension-list'
 import { Placeholder } from '@tiptap/extensions'
@@ -126,8 +128,42 @@ async function issues(query: string): Promise<Item[]> {
   return list.slice(0, 8).map((i) => ({ id: i.key, label: i.key, sub: i.title, issue: i }))
 }
 
+/** A file put into a text: an attachment's address (or a `blob:` one until the issue exists). */
+export interface Placed {
+  name: string
+  mime: string
+  url: string
+}
+/** Uploads files put into a text; nothing when they can't be. */
+export type Uploader = (files: File[]) => Promise<Placed[]>
+
+/** Pictures texts show: the workspace's attachments (no tracking pixels from elsewhere). */
+const shown = (src: unknown) => typeof src === 'string' && (/^\/api\/attachments\/[0-9a-f-]{36}$/i.test(src) || src.startsWith('blob:'))
+
+const Picture = Image.extend({
+  renderHTML({ node, HTMLAttributes }) {
+    if (!shown(node.attrs.src)) return ['span', { class: 'rte-image-missing' }, node.attrs.alt || t('image')]
+    return ['img', mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, { loading: 'lazy', class: 'rte-image' })]
+  },
+}).configure({ inline: true })
+
+/** Uploads files and puts them in at `pos` (or the cursor): pictures shown, other files as links. */
+async function place(editor: Editor, files: File[], upload: Uploader, pos?: number) {
+  const placed = await upload(files)
+  if (!placed.length || editor.isDestroyed) return
+  const content = placed.flatMap((f) => [
+    f.mime.startsWith('image/') && f.mime !== 'image/svg+xml'
+      ? { type: 'image', attrs: { src: f.url, alt: f.name } }
+      : { type: 'text', text: f.name, marks: [{ type: 'link', attrs: { href: f.url } }] },
+    { type: 'text', text: ' ' },
+  ])
+  const chain = editor.chain().focus()
+  ;(pos === undefined ? chain : chain.setTextSelection(pos)).insertContent(content).run()
+}
+
 export function extensions(placeholder?: string) {
   return [
+    Picture,
     StarterKit.configure({ link: { openOnClick: false, autolink: true, HTMLAttributes: { rel: 'noopener noreferrer nofollow', target: '_blank' } }, heading: { levels: [1, 2, 3] } }),
     TaskList,
     TaskItem.configure({ nested: true }),
@@ -188,8 +224,14 @@ function Toolbar({ editor }: { editor: Editor }) {
   )
 }
 
-/** Opens `#KEY` references as issues. */
+/** Opens `#KEY` references as issues, and pictures (outside editing) in a new tab. */
 function onMentionClick(e: React.MouseEvent) {
+  const img = e.target as HTMLElement
+  if (img instanceof HTMLImageElement && img.classList.contains('rte-image') && !img.closest('.rte.editing')) {
+    e.preventDefault()
+    window.open(img.src, '_blank', 'noopener')
+    return
+  }
   const el = (e.target as HTMLElement).closest('.mention[data-mention-suggestion-char="#"]') as HTMLElement | null
   if (!el?.dataset.id) return
   e.preventDefault()
@@ -227,6 +269,7 @@ export function RichText({
   saveLabel,
   emptyText,
   label,
+  upload,
 }: {
   value: any
   onSave?: (doc: any) => Promise<void> | void
@@ -239,10 +282,15 @@ export function RichText({
   emptyText?: string
   /** what the text is, for screen readers (defaults to the placeholder) */
   label?: string
+  /** uploads files pasted or dropped in (without it they aren't taken) */
+  upload?: Uploader
 }) {
   const [editing, setEditing] = useState(!!boxed)
   const [busy, setBusy] = useState(false)
   const initial = useRef(value)
+  const uploadRef = useRef(upload)
+  uploadRef.current = upload
+  const self = useRef<Editor | null>(null)
   const editor = useEditor(
     {
       extensions: extensions(placeholder),
@@ -251,10 +299,26 @@ export function RichText({
       immediatelyRender: true,
       autofocus: autoFocus ? 'end' : false,
       onUpdate: ({ editor }) => onChange?.(editor.getJSON()),
-      editorProps: { attributes: { 'aria-label': label ?? placeholder ?? t('Text'), 'aria-multiline': 'true' } },
+      editorProps: {
+        attributes: { 'aria-label': label ?? placeholder ?? t('Text'), 'aria-multiline': 'true' },
+        // screenshots and files (a copied piece of a document with text in it stays text)
+        handlePaste: (_view, event) => {
+          const files = Array.from(event.clipboardData?.files ?? [])
+          if (!files.length || !uploadRef.current || !self.current || event.clipboardData?.getData('text/plain')) return false
+          void place(self.current, files, uploadRef.current)
+          return true
+        },
+        handleDrop: (view, event, _slice, moved) => {
+          const files = Array.from(event.dataTransfer?.files ?? [])
+          if (moved || !files.length || !uploadRef.current || !self.current) return false
+          void place(self.current, files, uploadRef.current, view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos)
+          return true
+        },
+      },
     },
     [],
   )
+  self.current = editor
   useEffect(() => {
     editor?.setEditable(editing)
   }, [editing, editor])
@@ -282,7 +346,7 @@ export function RichText({
       className={`rte ${editable ? 'editable' : ''} ${editing ? 'editing' : ''} ${boxed ? 'boxed' : ''}`}
       onClick={(e) => {
         onMentionClick(e)
-        if (editable && !editing && !(e.target as HTMLElement).closest('a, .mention')) {
+        if (editable && !editing && !(e.target as HTMLElement).closest('a, .mention, .rte-image')) {
           setEditing(true)
           setTimeout(() => editor.commands.focus('end'), 0)
         }
@@ -314,7 +378,7 @@ export function RichText({
               }}
             >{t('Cancel')}</button>
           )}
-          <span className="faint small">{t('Ctrl+Enter to save · @ mentions · # issues')}</span>
+          <span className="faint small">{upload ? t('Ctrl+Enter to save · @ mentions · # issues · paste or drop files') : t('Ctrl+Enter to save · @ mentions · # issues')}</span>
         </div>
       )}
     </div>

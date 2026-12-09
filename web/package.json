@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.107.1",
+    "@tiptap/extension-image": "^3.33.1",
     "@tiptap/extension-list": "^3.33.0",
     "@tiptap/extension-mention": "^3.33.0",
     "@tiptap/extensions": "^3.33.0",

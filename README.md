@@ -23,7 +23,8 @@ One binary, PostgreSQL, optional S3. Built with the same stack as WikiCraft.
   the project or **of all projects of the workspace**
 - **Links** (blocks / is blocked by, relates, duplicates, clones, and **link types** of the
   workspace's own, like *causes / is caused by*, optionally a dependency) — blocked issues are
-  flagged everywhere — plus web links, wiki pages and attachments (drag & drop)
+  flagged everywhere — plus web links, wiki pages and attachments (drag & drop, or pasted and
+  dropped right into a description or comment, where pictures show inline)
 - **Comments** with mentions and reactions, **watchers**, in-app **notifications** (also by
   e-mail: bundled a couple of minutes after, or as a daily digest at 08:00 local time), a
   full **history** of every change, **votes**, **time logs** and a weekly **timesheet**; lists

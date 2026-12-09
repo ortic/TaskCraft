@@ -6,6 +6,14 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org/);
 
 ## [Unreleased]
 
+- **Pictures and files in texts**: paste a screenshot or drop files into a description or comment
+  while writing it; they're attached to the issue and put in where the cursor is — pictures
+  shown inline (click to open them full size), other files as links. In the *Create issue*
+  dialog they're attached once the issue is created. Only the workspace's own attachments show
+  as pictures; images from elsewhere stay links. (#27)
+- **Imports**: pictures of imported texts show inline, and Textile references (`!file.png!`,
+  `attachment:file`) left in Markdown texts — as Redmine has them after a project changed its
+  text format — now point to the imported files instead of staying as plain text. (#27)
 - **Clone a project**: project admins make a new project from an existing one (*Project
   settings → Clone project*) with its description, workflow (statuses in their order, allowed
   moves), issue types, custom fields with their choices, resolutions, components, releases,

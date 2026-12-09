@@ -16,6 +16,7 @@ import {
 import { Avatar, BotAvatar, Confirm, Empty, Lozenge, Loading, ErrorBox, Modal, PopButton, Tabs, useCustomers, useFeature, useMe, usePeople, useProject, useProjects, useToast } from '../ui'
 import { PriorityIcon, TypeIcon, priorityLabel } from '../icons'
 import { RichText, RichView, EMPTY_DOC, isEmptyDoc } from './Editor'
+import { useUploads } from './uploads'
 import Development, { describeDevEvent } from './Development'
 import { SlaList } from './SlaBadges'
 import { ApprovalPanel } from './Approvals'
@@ -91,25 +92,9 @@ function IssueBody({ issue, project, onOpen, inPanel }: { issue: IssueDetail; pr
   const ai = !!me?.workspace?.ai
   const fileRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
-  const upload = async (files: FileList | File[]) => {
-    // the workspace's rules, checked before sending (the server checks again and scans)
-    const rules = me?.workspace?.uploads ?? {}
-    const limit = rules.maxMb ?? me?.workspace?.maxUploadMb
-    for (const f of Array.from(files)) {
-      const ending = f.name.includes('.') ? f.name.split('.').pop()!.toLowerCase() : ''
-      if (ending && rules.blockedTypes?.includes(ending)) return toast(t('{name}: .{ending} files can’t be uploaded here', { name: f.name, ending }))
-      if (limit && f.size > limit * 1024 * 1024) return toast(t('{name} is larger than {max} MB, the most files may be here', { name: f.name, max: limit }))
-    }
-    const form = new FormData()
-    Array.from(files).forEach((f) => form.append('file', f))
-    try {
-      await api.upload(`/issues/${issue.key}/attachments`, form)
-      qc.invalidateQueries({ queryKey: ['issue', issue.key] })
-      toast(t('Uploaded'))
-    } catch (e) {
-      toast((e as Error).message)
-    }
-  }
+  const { attach } = useUploads()
+  const upload = (files: FileList | File[]) => attach(issue.key, files)
+  const inline = (files: File[]) => attach(issue.key, files, true)
   const estimation = project.settings.estimation ?? 'points'
   const hiddenFields = project.types.find((x) => x.id === issue.type.id)?.fields?.hidden ?? []
   const isSub = issue.type.level < 0
@@ -132,7 +117,9 @@ function IssueBody({ issue, project, onOpen, inPanel }: { issue: IssueDetail; pr
         if (e.currentTarget === e.target) setDragging(false)
       }}
       onDrop={(e) => {
-        if (!e.dataTransfer.files.length) return
+        setDragging(false)
+        // (dropped into a text being written: the text took them)
+        if (!e.dataTransfer.files.length || e.defaultPrevented) return
         e.preventDefault()
         setDragging(false)
         void upload(e.dataTransfer.files)
@@ -209,6 +196,7 @@ function IssueBody({ issue, project, onOpen, inPanel }: { issue: IssueDetail; pr
             label={t('Description')}
             editable={can}
             placeholder={t('Describe the work: context, acceptance criteria… Type @ to mention someone, # for an issue.')}
+            upload={inline}
             onSave={(doc) => save.mutateAsync({ description: isEmptyDoc(doc) ? null : doc }).then(() => {})}
           />
         </div>
@@ -1077,6 +1065,8 @@ const REACTIONS: { id: string; label: string }[] = [
 ]
 
 function Comments({ issue, meId }: { issue: IssueDetail; meId?: string }) {
+  const { attach } = useUploads()
+  const inline = (files: File[]) => attach(issue.key, files, true)
   const qc = useQueryClient()
   const toast = useToast()
   const list = useQuery({ queryKey: ['comments', issue.key], queryFn: () => api.get<Comment[]>(`/issues/${issue.key}/comments`) })
@@ -1107,6 +1097,7 @@ function Comments({ issue, meId }: { issue: IssueDetail; meId?: string }) {
               value={EMPTY_DOC}
               placeholder={t('Add a comment… @ to mention')}
               label={t('New comment')}
+              upload={issue.permissions.edit ? inline : undefined}
               saveLabel={canReply && toRequester ? t('Send reply') : t('Comment')}
               onSave={async (doc) => {
                 if (isEmptyDoc(doc)) return
@@ -1204,6 +1195,7 @@ function Comments({ issue, meId }: { issue: IssueDetail; meId?: string }) {
                 boxed
                 autoFocus
                 value={c.body}
+                upload={issue.permissions.edit ? inline : undefined}
                 onSave={async (doc) => {
                   await api.patch(`/comments/${c.id}`, { body: doc })
                   setEditing(null)

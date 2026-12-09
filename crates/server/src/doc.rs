@@ -47,6 +47,7 @@ pub fn text(v: &Value) -> String {
                 out.push_str(label);
             }
             Some("hardBreak") => out.push('\n'),
+            Some("image") => {}
             _ => {
                 let block = !matches!(n["type"].as_str(), Some("doc"));
                 if let Some(c) = n["content"].as_array() {
@@ -66,7 +67,7 @@ pub fn text(v: &Value) -> String {
 }
 
 fn is_block(n: &Value) -> bool {
-    matches!(n["type"].as_str(), Some("paragraph" | "heading" | "codeBlock" | "blockquote" | "listItem" | "taskItem" | "horizontalRule" | "tableRow" | "image"))
+    matches!(n["type"].as_str(), Some("paragraph" | "heading" | "codeBlock" | "blockquote" | "listItem" | "taskItem" | "horizontalRule" | "tableRow"))
 }
 
 /// People mentioned with `@` (their ids).
@@ -268,12 +269,21 @@ fn inline<'a>(n: Ast<'a>, marks: &[Value], out: &mut Vec<Value>) {
         }
         NodeValue::Image(l) => {
             let alt = inlines(n, &[]).iter().filter_map(|v| v["text"].as_str().map(str::to_string)).collect::<String>();
-            if safe_href(&l.url) {
+            // pictures shown inline are files of TaskCraft; others stay links (no tracking pixels)
+            if is_attachment(&l.url) {
+                out.push(json!({"type": "image", "attrs": {"src": l.url.trim(), "alt": alt}}));
+            } else if safe_href(&l.url) {
                 out.push(text_node(if alt.is_empty() { &l.url } else { &alt }, &with(json!({"type": "link", "attrs": {"href": l.url}}))));
             }
         }
         _ => out.extend(inlines(n, marks)),
     }
+}
+
+/// Whether `src` is a file attached in TaskCraft (`/api/attachments/<id>`), the only pictures
+/// rich text shows.
+pub fn is_attachment(src: &str) -> bool {
+    src.trim().strip_prefix("/api/attachments/").is_some_and(|id| Uuid::parse_str(id).is_ok())
 }
 
 /// Links may go to the web, mail or paths in TaskCraft (never `javascript:` and the like).
@@ -395,6 +405,7 @@ fn md_inlines(nodes: &[Value]) -> String {
                 s.push_str(&piece);
             }
             "hardBreak" => s.push_str("  \n"),
+            "image" => s.push_str(&format!("![{}]({})", md_escape(n["attrs"]["alt"].as_str().unwrap_or("")), n["attrs"]["src"].as_str().unwrap_or(""))),
             "mention" => {
                 let ch = n["attrs"]["mentionSuggestionChar"].as_str().unwrap_or("@");
                 let label = n["attrs"]["label"].as_str().or(n["attrs"]["id"].as_str()).unwrap_or("");
@@ -421,6 +432,17 @@ mod tests {
         let doc = from_markdown(md);
         let back = to_markdown(&doc);
         assert_eq!(back, md);
+    }
+
+    #[test]
+    fn attached_pictures_are_images() {
+        let id = Uuid::nil();
+        let doc = from_markdown(&format!("See ![shot](/api/attachments/{id}) and ![x](https://example.com/p.png)"));
+        let p = &doc["content"][0]["content"];
+        assert_eq!(p[1], json!({"type": "image", "attrs": {"src": format!("/api/attachments/{id}"), "alt": "shot"}}), "{doc}");
+        assert_eq!(p[3]["marks"][0]["type"], "link", "{doc}");
+        assert_eq!(to_markdown(&doc), format!("See ![shot](/api/attachments/{id}) and [x](https://example.com/p.png)"));
+        assert!(!is_attachment("/api/attachments/../x"));
     }
 
     #[test]
