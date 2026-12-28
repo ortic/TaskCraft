@@ -262,13 +262,13 @@ fn expr(qb: &mut Qb, ctx: &Ctx, e: &Expr, positive: bool) -> ApiResult<()> {
 }
 
 /// The words of a search (at most twelve).
-fn words(text: &str) -> Vec<String> {
+pub(crate) fn words(text: &str) -> Vec<String> {
     text.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).take(12).map(str::to_lowercase).collect()
 }
 
 /// A text search query: every word, either as the start of a word (`log` finds `login`) or in
 /// its stem in the workspace's language (`invoices` finds `invoice`).
-fn push_tsquery(qb: &mut Qb, ctx: &Ctx, words: &[String]) {
+pub(crate) fn push_tsquery(qb: &mut Qb, ctx: &Ctx, words: &[String]) {
     qb.push("(");
     for (n, w) in words.iter().enumerate() {
         if n > 0 {
@@ -285,7 +285,7 @@ fn push_tsquery(qb: &mut Qb, ctx: &Ctx, words: &[String]) {
     qb.push(")");
 }
 
-fn like(text: &str) -> String {
+pub(crate) fn like(text: &str) -> String {
     format!("%{}%", text.replace('\\', "\\\\").replace('%', "\\%").replace('_', "\\_"))
 }
 

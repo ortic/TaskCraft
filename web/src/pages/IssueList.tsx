@@ -11,6 +11,7 @@ import { api, qs, shortDate, duration, ago, type Issue, type Project, type Saved
 import { Avatar, Confirm, Empty, ErrorBox, Loading, Modal, PopButton, useMe, usePeople, useProject, useProjects, useToast } from '../ui'
 import { PriorityIcon, TypeIcon, priorityLabel } from '../icons'
 import QueryBar from '../components/QueryBar'
+import { FoundIn, Marked } from '../components/Highlighted'
 import { OptionChip, PersonPicker, PriorityPicker, StatusPicker, DueText } from '../components/fields'
 import { useOpenIssue } from '../components/Layout'
 import { refreshIssues } from '../components/IssueView'
@@ -91,7 +92,7 @@ export default function IssueList() {
   const subprojects = withSub ? true : undefined
   const result = useQuery({
     queryKey: ['search', key ?? '', effective, limit, withSub],
-    queryFn: () => api.get<{ total: number; issues: Issue[] }>(`/search${qs({ q: effective, project: key, subprojects, limit, order: key ? 'rank' : undefined })}`),
+    queryFn: () => api.get<{ total: number; issues: Issue[] }>(`/search${qs({ q: effective, project: key, subprojects, limit, order: key ? 'rank' : undefined, highlight: true })}`),
     placeholderData: (prev) => prev,
   })
   const setQuery = (q: string) => {
@@ -506,8 +507,9 @@ function Cell({ col, issue: i, fields, onOpen }: { col: string; issue: Issue; fi
     case 'title':
       return (
         <td style={{ minWidth: 260, maxWidth: 520 }}>
-          <a href={`/issues/${i.key}`} onClick={(e) => { e.preventDefault(); onOpen() }} style={{ color: 'var(--text)' }}>{i.title}</a>
+          <a href={`/issues/${i.key}`} onClick={(e) => { e.preventDefault(); onOpen() }} style={{ color: 'var(--text)' }}><Marked parts={i.highlight?.title} text={i.title} /></a>
           {i.childCount > 0 && <span className="faint small"> · {i.childDone}/{i.childCount}</span>}
+          <FoundIn highlight={i.highlight} />
         </td>
       )
     case 'status':

@@ -6,6 +6,9 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org/);
 
 ## [Unreleased]
 
+- **Search shows why an issue matched**: the command palette and issue lists mark the words found
+  in titles and show the passage of the description, comment (`comment ~`) or file they were
+  found in. REST `highlight=true` on `GET /search` and `GET /quick`. (#33)
 - **Pictures and files in texts**: paste a screenshot or drop files into a description or comment
   while writing it; they're attached to the issue and put in where the cursor is — pictures
   shown inline (click to open them full size), other files as links. In the *Create issue*

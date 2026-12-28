@@ -833,6 +833,27 @@ test('a subproject in its parent’s list', async ({ page }) => {
   await a11y(page)
 })
 
+test('search shows where the words were found', async ({ page }) => {
+  await login(page)
+  await page.goto('/')
+  const key = await page.evaluate(async () => {
+    const text = 'After the update we saw an error while establishing the database connection during the deployment.'
+    const r = await fetch('/api/issues', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-taskcraft': '1' },
+      body: JSON.stringify({ projectKey: 'WEB', title: 'Database settings', description: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] } }),
+    })
+    return (await r.json()).key as string
+  })
+  await page.goto('/search?q=' + encodeURIComponent('text ~ "database connection"'))
+  const row = page.locator('.grid-table tbody tr').filter({ hasText: key })
+  await expect(row.locator('mark')).toHaveText(['Database', 'database', 'connection'])
+  await expect(row.locator('.found-in')).toContainText('while establishing the database connection')
+  await page.keyboard.press('Control+k')
+  await page.getByPlaceholder(/Search issues by key or words/).fill('database conn')
+  await expect(page.locator('.palette').getByRole('button', { name: new RegExp(key) }).locator('mark')).toHaveText(['Database', 'database', 'connection'])
+})
+
 test('command palette finds issues', async ({ page }) => {
   await login(page)
   await page.keyboard.press('Control+k')

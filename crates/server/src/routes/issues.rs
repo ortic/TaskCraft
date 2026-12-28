@@ -319,11 +319,34 @@ pub struct SearchQuery {
     subprojects: bool,
     /// default order when the query has none
     order: Option<String>,
+    /// with each issue: where the searched words are
+    #[serde(default)]
+    highlight: bool,
 }
 
 pub struct SearchResult {
     pub total: i64,
     pub issues: Vec<Summary>,
+    query: taskcraft_tql::Query,
+    ctx: crate::query::Ctx,
+}
+
+impl SearchResult {
+    /// The issues as JSON, each with its `highlight` (when something in its texts matched).
+    async fn highlighted(&self, state: &AppState) -> ApiResult<Vec<Value>> {
+        let mut found = crate::highlight::highlights(state, &self.ctx, &self.query, &self.issues).await?;
+        Ok(self
+            .issues
+            .iter()
+            .map(|i| {
+                let mut v = json!(i);
+                if let Some(h) = found.remove(&i.id) {
+                    v["highlight"] = json!(h);
+                }
+                v
+            })
+            .collect())
+    }
 }
 
 /// Runs a TQL query for `user` (optionally within one project).
@@ -378,7 +401,7 @@ pub async fn run_search_in(
     // keep the query's order
     let pos: std::collections::HashMap<Uuid, usize> = ids.iter().enumerate().map(|(i, id)| (*id, i)).collect();
     found.sort_by_key(|s| pos.get(&s.id).copied().unwrap_or(usize::MAX));
-    Ok(SearchResult { total, issues: found })
+    Ok(SearchResult { total, issues: found, query: parsed, ctx })
 }
 
 fn default_order(o: Option<&str>) -> &'static str {
@@ -402,6 +425,9 @@ pub async fn search(State(state): State<AppState>, CurrentUser(user): CurrentUse
         default_order(q.order.as_deref()),
     )
     .await?;
+    if q.highlight {
+        return Ok(Json(json!({"total": r.total, "issues": r.highlighted(&state).await?})));
+    }
     Ok(Json(json!({"total": r.total, "issues": r.issues})))
 }
 
@@ -1053,6 +1079,9 @@ pub async fn quick(
     }
     let tql = format!("text ~ {}", taskcraft_tql::quote(&text));
     let r = run_search(&state, &user, &tql, q.get("project").map(String::as_str), 15, 0, "i.updated_at DESC").await?;
+    if q.get("highlight").is_some_and(|h| h == "true") {
+        return Ok(Json(json!(r.highlighted(&state).await?)));
+    }
     Ok(Json(json!(r.issues)))
 }
 

@@ -8,6 +8,7 @@ import { api, tqlQuote, type Issue } from '../api'
 import { Lozenge, useMe, useProjects } from '../ui'
 import { ProjectIcon, TypeIcon } from '../icons'
 import { toggleTheme, useOpenIssue } from './Layout'
+import { FoundIn, Marked } from './Highlighted'
 
 interface Item {
   id: string
@@ -31,7 +32,7 @@ export default function CommandPalette({ onClose, onCreate }: { onClose: () => v
     const h = setTimeout(() => setDebounced(q), 120)
     return () => clearTimeout(h)
   }, [q])
-  const issues = useQuery({ queryKey: ['quick', debounced], queryFn: () => api.get<Issue[]>(`/quick?q=${encodeURIComponent(debounced)}`) })
+  const issues = useQuery({ queryKey: ['quick', debounced], queryFn: () => api.get<Issue[]>(`/quick?highlight=true&q=${encodeURIComponent(debounced)}`) })
   const go = (f: () => void) => () => {
     onClose()
     f()
@@ -46,7 +47,11 @@ export default function CommandPalette({ onClose, onCreate }: { onClose: () => v
         icon: <TypeIcon icon={i.type.icon} color={i.type.color} />,
         label: (
           <>
-            <span className="issue-key">{i.key}</span> <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{i.title}</span>
+            <span className="issue-key">{i.key}</span>{' '}
+            <span className="palette-issue">
+              <span className="palette-title"><Marked parts={i.highlight?.title} text={i.title} /></span>{' '}
+              <FoundIn highlight={i.highlight} />
+            </span>
           </>
         ),
         hint: <Lozenge name={i.status.name} category={i.status.category} />,

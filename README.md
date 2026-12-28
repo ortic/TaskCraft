@@ -108,6 +108,7 @@ language (`invoices` finds `invoice`, `Häuser` finds `Haus`; English, German, F
 following *Administration → Default language*). Bare words and `text ~` also search the names of
 files on issues and the text inside them: PDFs, Word, Excel and PowerPoint files, OpenDocument
 files, HTML and plain text (the first 100 000 characters, read in the background after an upload).
+Results mark the words found and show the passage of the description, comment or file they are in.
 
 Fields: `project key title text description comment type status category priority assignee
 reporter creator labels sprint version affects component parent/epic points estimate spent created
@@ -959,7 +960,7 @@ page: operations by section with a filter, their fields and answers, and a `curl
 | Area | Endpoints |
 |---|---|
 | Issues | `POST /issues` (`projectKey`, `title`, `descriptionMarkdown` or ProseMirror `description`, any field), `GET/PATCH/DELETE /issues/{KEY}`, `POST /issues/{KEY}/move` (`statusId`, `sprintId`, `after`/`before`), `/restore`, `/clone`, `GET/POST /issues/{KEY}/move-project` (preview / move to another project), `GET /issues/{KEY}/history`, `PUT /issues/{KEY}/watch`, `POST /issues/{KEY}/links` (`kind`: a link type's key or how it reads, like `is caused by`; types: `GET/POST /link-types`, `PATCH/DELETE /link-types/{key}`), `/web-links`, `/comments`, `/worklogs`, `/attachments`, `POST /issues/bulk` |
-| Search | `GET /search?q=<TQL>&limit=&offset=&project=`, `GET /search.csv`, `GET /quick?q=`, `POST /query/validate`, `GET /query/suggest?field=` |
+| Search | `GET /search?q=<TQL>&limit=&offset=&project=&highlight=`, `GET /search.csv`, `GET /quick?q=`, `POST /query/validate`, `GET /query/suggest?field=` |
 | Projects | `GET/POST /projects`, `GET/PATCH/DELETE /projects/{KEY}`, members, statuses, transitions, types, versions, components, fields, automation, templates (`/projects/{KEY}/templates`, `POST /templates/{id}/create`), service-level queue (`/projects/{KEY}/sla`), CSV import (`POST /projects/{KEY}/import/preview`, `/import` with `mapping`, `dryRun`), boards, `GET /projects/{KEY}/backlog`, `/sprints`, `/trash`, `/reports/{overview,velocity,cumulative-flow,cycle-time,created-resolved,workload}` |
 | Sprints & boards | `GET /boards/{id}`, `POST /sprints/{id}/start`, `/complete`, `GET /sprints/{id}/burndown` |
 | WikiCraft | `GET /issues/{KEY}/wiki-pages`, `POST /issues/{KEY}/wiki-page`, `POST /sprints/{id}/wiki-page`, `POST /versions/{id}/wiki-page`, `GET /projects/{KEY}/wiki`, `GET /wiki-links?url=` (issues linking a page) |

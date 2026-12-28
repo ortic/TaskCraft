@@ -3443,5 +3443,7 @@
   "Copy the issues too — with their history, comments, time logs, files, links, sub-tasks and tests": "Copiar también los tickets —con su historial, comentarios, registros de tiempo, archivos, enlaces, subtareas y pruebas—",
   "Issue keys look like {key}-1.": "Las claves de ticket se ven como {key}-1.",
   "Ctrl+Enter to save · @ mentions · # issues · paste or drop files": "Ctrl+Enter para guardar · @ menciones · # tickets · pega o suelta archivos",
-  "image": "imagen"
+  "image": "imagen",
+  "In a comment": "En un comentario",
+  "In a file": "En un archivo"
 }

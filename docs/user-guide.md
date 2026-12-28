@@ -91,7 +91,8 @@ and people by name.
 
 The search field understands plain words (titles, descriptions, file names and the text inside
 attached files; word forms count, so *invoices* finds *invoice*) and **TQL**, TaskCraft's query
-language:
+language. When a search looks for words, the results mark them in the title and show the passage of
+the description, comment or file they were found in — as the command palette does.
 
 ```text
 assignee = me() and category != done order by priority desc

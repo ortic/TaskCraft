@@ -131,7 +131,21 @@ export interface TypeRef {
   level: number
 }
 
+/** A piece of text a search found (`hit`), or the text around it. */
+export interface HighlightPart {
+  text: string
+  hit: boolean
+}
+/** Why a search found an issue (`highlight=true`). */
+export interface Highlight {
+  /** the whole title, when something in it matched */
+  title?: HighlightPart[]
+  excerpt?: { in: 'description' | 'comment' | 'file' | 'fileName'; file?: string; parts: HighlightPart[] }
+}
+
 export interface Issue {
+  /** searches with `highlight=true`: where the words were found */
+  highlight?: Highlight
   id: string
   key: string
   number: number

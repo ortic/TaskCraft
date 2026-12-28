@@ -17045,6 +17045,15 @@
         "updated"
        ]
       }
+     },
+     {
+      "name": "highlight",
+      "in": "query",
+      "required": false,
+      "description": "with each issue: its title with the found words marked and a passage of the description, comment or file they are in",
+      "schema": {
+       "type": "boolean"
+      }
      }
     ],
     "responses": {
@@ -17286,6 +17295,15 @@
       "schema": {
        "type": "string"
       }
+     },
+     {
+      "name": "highlight",
+      "in": "query",
+      "required": false,
+      "description": "with each issue: its title with the found words marked and a passage of the description, comment or file they are in",
+      "schema": {
+       "type": "boolean"
+      }
      }
     ],
     "responses": {
@@ -17296,7 +17314,7 @@
         "schema": {
          "type": "array",
          "items": {
-          "$ref": "#/components/schemas/IssueSummary"
+          "$ref": "#/components/schemas/FoundIssue"
          }
         }
        }
@@ -27655,13 +27673,88 @@
      "issues": {
       "type": "array",
       "items": {
-       "$ref": "#/components/schemas/IssueSummary"
+       "$ref": "#/components/schemas/FoundIssue"
       }
      }
     },
     "required": [
      "total",
      "issues"
+    ]
+   },
+   "FoundIssue": {
+    "allOf": [
+     {
+      "$ref": "#/components/schemas/IssueSummary"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "highlight": {
+        "$ref": "#/components/schemas/Highlight"
+       }
+      }
+     }
+    ]
+   },
+   "Highlight": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/HighlightPart"
+      },
+      "description": "the whole title in parts, when something in it matched"
+     },
+     "excerpt": {
+      "type": "object",
+      "properties": {
+       "in": {
+        "type": "string",
+        "enum": [
+         "description",
+         "comment",
+         "file",
+         "fileName"
+        ],
+        "description": "where the passage is from; fileName: only the file's name matched"
+       },
+       "file": {
+        "type": "string",
+        "description": "the file's name (file, fileName)"
+       },
+       "parts": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/HighlightPart"
+        }
+       }
+      },
+      "required": [
+       "in",
+       "parts"
+      ],
+      "description": "a short passage around the match"
+     }
+    },
+    "description": "why the issue matched (with `highlight=true`, when something in its texts did)"
+   },
+   "HighlightPart": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string",
+      "description": "plain text, not HTML"
+     },
+     "hit": {
+      "type": "boolean",
+      "description": "found by the search"
+     }
+    },
+    "required": [
+     "text",
+     "hit"
     ]
    },
    "Status": {

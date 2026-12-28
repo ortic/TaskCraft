@@ -434,7 +434,25 @@ schemas = {
         ["id", "kind", "at"],
         "An entry of an issue's history.",
     ),
-    "SearchResult": obj({"total": d(num, "all matches (not just this page)"), "issues": arr(S("IssueSummary"))}, ["total", "issues"]),
+    "SearchResult": obj({"total": d(num, "all matches (not just this page)"), "issues": arr(S("FoundIssue"))}, ["total", "issues"]),
+    "FoundIssue": {"allOf": [S("IssueSummary"), obj({"highlight": S("Highlight")})]},
+    "Highlight": obj(
+        {
+            "title": arr(S("HighlightPart"), "the whole title in parts, when something in it matched"),
+            "excerpt": obj(
+                {
+                    "in": enum("description", "comment", "file", "fileName", desc="where the passage is from; fileName: only the file's name matched"),
+                    "file": d(txt, "the file's name (file, fileName)"),
+                    "parts": arr(S("HighlightPart")),
+                },
+                ["in", "parts"],
+                "a short passage around the match",
+            ),
+        },
+        [],
+        "why the issue matched (with `highlight=true`, when something in its texts did)",
+    ),
+    "HighlightPart": obj({"text": d(txt, "plain text, not HTML"), "hit": d(boolean, "found by the search")}, ["text", "hit"]),
     "Status": obj({"id": uuid, "name": txt, "category": S("StatusCategory"), "color": ntxt(), "position": number, "rules": S("StatusRules"),
                    "approval": null(S("ApprovalConfig"), "the status waits for a decision (null: it doesn't)")}, ["id", "name", "category"]),
     "StatusRules": obj(
@@ -1574,6 +1592,7 @@ op("post", "/projects/{key}/import", "runCsvImport", "Import", "Import issues fr
 E_TQL = "a TQL query (see the description at the top); empty matches every issue the caller can see"
 E_ORDER = q("order", "order when the query has no `order by`: rank, created (newest first), priority (highest first) or updated (default, latest first)", enum("rank", "created", "priority", "updated"))
 E_PROJECT = q("project", "limit the search to this project (key or id)")
+E_HIGHLIGHT = q("highlight", "with each issue: its title with the found words marked and a passage of the description, comment or file they are in", boolean)
 E_SUBPROJECTS = q("subprojects", "with project: the projects below it too", boolean)
 
 schemas["ActivityEntry"] = {
@@ -1690,7 +1709,7 @@ op("get", "/my-work", "getMyWork", "Issues", "The caller's work: assigned, repor
 
 op("get", "/search", "searchIssues", "Search & TQL", "Search issues with TQL",
    desc="Only issues of projects the caller can see. Errors in the query answer 400 with a message saying what's wrong.",
-   query=[q("q", E_TQL), *page(100, 1000), E_PROJECT, E_SUBPROJECTS, E_ORDER], res=ok(S("SearchResult")))
+   query=[q("q", E_TQL), *page(100, 1000), E_PROJECT, E_SUBPROJECTS, E_ORDER, E_HIGHLIGHT], res=ok(S("SearchResult")))
 op("get", "/search.csv", "exportIssuesCsv", "Search & TQL", "Search results as CSV (spreadsheet export)",
    desc="The first 1,000 matches with key, title, type, status, priority, assignee, reporter, sprint, releases (fixed in, found in), components, parent, points, original, remaining and spent hours, labels, dates, resolution, security level and votes.",
    query=[q("q", E_TQL), E_PROJECT, E_SUBPROJECTS, E_ORDER], res=raw("text/csv", "issues.csv (attachment)"))
@@ -1721,7 +1740,7 @@ op("get", "/calendar/{token}", "getCalendarFeed", "Auth & account", "A calendar 
    auth="public", pp={"token": (txt, "the feed's secret, with .ics")}, res=raw("text/calendar", "an iCalendar file"))
 op("get", "/quick", "quickSearch", "Search & TQL", "Quick search by key or words (pickers, command palette)",
    desc="Up to 15 issues whose key, title or description match; without `q` the caller's recently viewed issues.",
-   query=[q("q", "words or an issue key"), E_PROJECT], res=ok(arr(S("IssueSummary"))))
+   query=[q("q", "words or an issue key"), E_PROJECT, E_HIGHLIGHT], res=ok(arr(S("FoundIssue"))))
 op("post", "/query/validate", "validateQuery", "Search & TQL", "Check a TQL query",
    desc="Open to read-only tokens. Answers 200 either way: `ok`, or the message saying what's wrong.",
    req=body(obj({"q": d(txt, "the query")}, ["q"])),
