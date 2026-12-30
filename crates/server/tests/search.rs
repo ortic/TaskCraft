@@ -61,6 +61,13 @@ async fn stems_and_files() {
     post(&c, app.url("/issues"), json!({"projectKey": "SRC", "title": "Neue Rechnungen"})).await;
     assert_eq!(keys(&c, &app, "text ~ Rechnung").await, ["SRC-4"]);
 
+    // Russian: "задачи" finds "задача" by its stem (neither is a prefix of the other)
+    assert!(send(&c, Method::PUT, app.url("/admin/workspace"), json!({"defaultLanguage": "ru"})).await.0 < 300);
+    post(&c, app.url("/issues"), json!({"projectKey": "SRC", "title": "Новая задача"})).await;
+    assert_eq!(keys(&c, &app, "text ~ задачи").await, ["SRC-5"]);
+    assert!(send(&c, Method::PUT, app.url("/admin/workspace"), json!({"defaultLanguage": "de"})).await.0 < 300);
+    assert_eq!(eventually(&c, &app, "text ~ Rechnung").await, ["SRC-4"]);
+
     // the text inside a file finds its issue, and so does the file's name
     let form = Form::new().part("file", Part::bytes(docx("Quartalsprognose und Garantiefall")).file_name("Bericht.docx"));
     let r = c.post(app.url("/issues/SRC-2/attachments")).multipart(form).send().await.unwrap();

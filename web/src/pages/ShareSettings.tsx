@@ -71,7 +71,7 @@ export default function ShareSettings({ project }: { project: Project }) {
                   </div>
                 </div>
                 <div className="row" style={{ gap: 6 }}>
-                  <a className="btn btn-sm" href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} /> {t('Open')}</a>
+                  <a className="btn btn-sm" href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} /> {t('Open [[action]]')}</a>
                   <button className="btn btn-sm" onClick={() => setEditing(l)}><Pencil size={14} /> {t('Edit')}</button>
                   <button className="btn btn-sm btn-ghost" onClick={() => setRevoking(l)}><Trash size={14} /> {t('Revoke')}</button>
                 </div>

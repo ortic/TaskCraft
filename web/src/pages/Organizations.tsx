@@ -188,7 +188,7 @@ function OrganizationPage({ id }: { id: string }) {
       <h2 className="small-head">{t('Members')}</h2>
       <div className="row-wrap" style={{ gap: 8, marginBottom: 8 }}>
         <input className="input input-sm" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('E-mail address')} aria-label={t('E-mail address')} />
-        <input className="input input-sm" value={memberName} onChange={(e) => setMemberName(e.target.value)} placeholder={t('Name (optional)')} aria-label={t('Name')} />
+        <input className="input input-sm" value={memberName} onChange={(e) => setMemberName(e.target.value)} placeholder={t('Name (optional)')} aria-label={t('Name [[person]]')} />
         <button className="btn btn-sm" disabled={!email.includes('@')} onClick={() => run(async () => { await api.post(`/organizations/${id}/members`, { email, name: memberName }); setEmail(''); setMemberName('') })}><Plus size={14} /> {t('Add member')}</button>
       </div>
       {o.members.length === 0 ? <p className="faint small">{t('No members yet.')}</p> : (

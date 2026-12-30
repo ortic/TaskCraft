@@ -1085,7 +1085,7 @@ function MembersSection() {
             <table className="list ps-table">
               <thead>
                 <tr>
-                  <th>{t('Name')}</th>
+                  <th>{t('Name [[person]]')}</th>
                   <th>{t('Role')}</th>
                   <th aria-label={t('Actions')} />
                 </tr>

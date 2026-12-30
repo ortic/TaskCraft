@@ -286,7 +286,7 @@ function TemplateDialog({ project, template, onClose }: { project: Project; temp
 
 const GOALS: { id: 'response' | 'resolution'; label: () => string; hint: () => string }[] = [
   { id: 'response', label: () => t('First response'), hint: () => t('until someone other than the reporter comments, or the issue leaves “to do”') },
-  { id: 'resolution', label: () => t('Resolution'), hint: () => t('until the issue is done') },
+  { id: 'resolution', label: () => t('Resolution [[sla]]'), hint: () => t('until the issue is done') },
 ]
 
 export function ServiceLevelsSection({ project, onSaved }: { project: Project; onSaved: () => void }) {

@@ -122,7 +122,7 @@ export default function Releases() {
           )}
 
           <section className="rel-section">
-            <h2 className="rel-section-title">{t('Unreleased')}</h2>
+            <h2 className="rel-section-title">{t('Unreleased [[releases]]')}</h2>
             {unreleased.length === 0 ? (
               <div className="rel-none">{t('Nothing planned. Create a version for the next release.')}</div>
             ) : (
@@ -132,7 +132,7 @@ export default function Releases() {
 
           {released.length > 0 && (
             <section className="rel-section">
-              <h2 className="rel-section-title">{t('Released')}</h2>
+              <h2 className="rel-section-title">{t('Released [[releases]]')}</h2>
               <div className="rel-list">{released.map(card)}</div>
             </section>
           )}
@@ -301,7 +301,7 @@ function VersionCard({ project, version: v, canEdit, onEdit, onRelease, onDelete
             <span className="faint">{t('No issues in this version')}</span>
           ) : (
             <>
-              <span className="rel-count"><b>{c.total}</b> {t('issues')}</span>
+              <span className="rel-count"><b>{c.total}</b> {t('issues', { count: c.total })}</span>
               <span className="rel-count"><i className="dot rel-dot-done" /> {t('{count} done', { count: c.done })}</span>
               <span className="rel-count"><i className="dot rel-dot-progress" /> {t('{count} in progress', { count: c.progress })}</span>
               <span className="rel-count"><i className="dot rel-dot-todo" /> {t('{count} to do', { count: c.todo })}</span>

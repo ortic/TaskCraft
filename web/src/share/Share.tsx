@@ -187,7 +187,7 @@ function Unlock({ token, title }: { token: string; title: string }) {
       </div>
       {err && <p className="portal-error" role="alert">{err}</p>}
       <div className="portal-actions">
-        <button className="btn btn-primary" disabled={busy || !password}>{t('Open')}</button>
+        <button className="btn btn-primary" disabled={busy || !password}>{t('Open [[action]]')}</button>
       </div>
     </form>
   )

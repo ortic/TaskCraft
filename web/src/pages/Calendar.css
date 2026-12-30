@@ -2,7 +2,8 @@
 .cal-wrap { padding: 14px 20px 32px; display: flex; flex-direction: column; min-height: 100%; }
 .cal-pagehead { margin-bottom: 10px; }
 .cal-nav { display: flex; align-items: center; gap: 4px; }
-.cal-title { margin: 0 0 0 8px; font-size: 18px; font-weight: 600; text-transform: capitalize; min-width: 150px; }
+.cal-title { margin: 0 0 0 8px; font-size: 18px; font-weight: 600; min-width: 150px; }
+.cal-title::first-letter { text-transform: uppercase; }
 [dir='rtl'] .cal-flip { transform: scaleX(-1); }
 .cal-search { position: relative; }
 .cal-search svg { position: absolute; inset-inline-start: 9px; }

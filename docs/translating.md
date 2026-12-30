@@ -1,6 +1,6 @@
 # Translating TaskCraft
 
-TaskCraft speaks English, German, French and Italian. This guide is for improving a translation or
+TaskCraft speaks English, German, French, Italian and Russian. This guide is for improving a translation or
 adding a language: where the texts are, how they're written, and how to check your work.
 
 - [Where the texts are](#where-the-texts-are)
@@ -47,7 +47,10 @@ is generated, don't edit it by hand.
   detects German from the browser. An explicit profile or workspace language takes precedence.
   Add a matching informal entry when a message addresses the reader, and use the base catalog
   for neutral messages. The variant shares German formatting, search, and the existing German email catalog.
-  French uses *vous*; Italian addresses people informally (*tu*). Stay consistent.
+  French uses *vous*; Italian addresses people informally (*tu*); Russian uses *вы* (lower case).
+  Stay consistent.
+- **Russian plurals** need `one`, `few`, `many` and `other`, and `one` also covers 21, 31, …: keep
+  `{count}` in it. E-mail texts have no plural forms, so put the number after a colon (`задач: {n}`).
 - **Use the established terms** of the catalog: look up how *issue*, *sprint*, *release*,
   *workspace*, *time log* are already translated and use the same words (German: *Vorgang*,
   *Sprint*, *Release*, *Arbeitsbereich*, *Zeiteintrag*).
@@ -78,7 +81,7 @@ is generated, don't edit it by hand.
 ```bash
 cd web
 node scripts/i18n.mjs extract          # updates messages.json from the code
-node scripts/i18n.mjs check de de-x-du fr it   # checks the Du variant with its base catalog
+node scripts/i18n.mjs check de de-x-du fr it ru # checks the Du variant with its base catalog
 ```
 
 `check` exits with an error while something is missing, and lists unused keys (left over from

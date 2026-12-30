@@ -292,7 +292,7 @@ function ProfileSection({ me }: { me: Me }) {
         </div>
         <div className="st-grid2">
           <div className="field">
-            <label htmlFor="st-name">{t('Name')}</label>
+            <label htmlFor="st-name">{t('Name [[person]]')}</label>
             <input id="st-name" className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={100} required />
           </div>
           <div className="field">

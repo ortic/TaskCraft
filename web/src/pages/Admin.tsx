@@ -1020,7 +1020,7 @@ function AddPerson({ onClose, onCreated }: { onClose: () => void; onCreated: () 
       <form onSubmit={submit}>
         <div className="adm-grid2">
           <div className="field">
-            <label htmlFor="adm-new-name">{t('Name')}</label>
+            <label htmlFor="adm-new-name">{t('Name [[person]]')}</label>
             <input id="adm-new-name" className="input" autoFocus value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
           </div>
           <div className="field">

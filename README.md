@@ -104,8 +104,8 @@ login timeout                               (bare words search titles, descripti
 ```
 
 Words are matched as they start (`log` finds `login`) and by their stem in the workspace's
-language (`invoices` finds `invoice`, `Häuser` finds `Haus`; English, German, French or Italian,
-following *Administration → Default language*). Bare words and `text ~` also search the names of
+language (`invoices` finds `invoice`, `Häuser` finds `Haus`; English, German, French, Italian or
+Russian, following *Administration → Default language*). Bare words and `text ~` also search the names of
 files on issues and the text inside them: PDFs, Word, Excel and PowerPoint files, OpenDocument
 files, HTML and plain text (the first 100 000 characters, read in the background after an upload).
 Results mark the words found and show the passage of the description, comment or file they are in.
@@ -177,7 +177,7 @@ issues on.
 **Live**: boards, backlogs and open issues update as others work (Server-Sent Events, relayed
 through Postgres so it works with several replicas).
 
-**Interface**: English, German, French and Italian (more languages are a JSON catalog away, see
+**Interface**: English, German, French, Italian and Russian (more languages are a JSON catalog away, see
 below; each person picks theirs, else the workspace default, else the browser's), and e-mails in
 the same language (`crates/server/locales/`; requesters without an account get the workspace
 default), light, dark and high-contrast themes, phone layout, checked with axe against WCAG 2.2 AA

@@ -188,7 +188,7 @@ function CreateBranch({ issue, d, onClose }: { issue: IssueDetail; d: DevData; o
         {repos.length === 1 && <span className="field-hint">{t('In {repo}', { repo: repo.repo })}</span>}
       </div>
       <div className="field">
-        <label htmlFor="dev-base">{t('From')}</label>
+        <label htmlFor="dev-base">{t('From [[branch]]')}</label>
         <input id="dev-base" className="input dev-mono" value={base} maxLength={200} spellCheck={false} placeholder={repo.defaultBranch ?? 'main'} onChange={(e) => setBase(e.target.value)} />
         <span className="field-hint">{t('Empty: the default branch ({branch})', { branch: repo.defaultBranch ?? 'main' })}</span>
       </div>

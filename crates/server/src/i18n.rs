@@ -10,8 +10,12 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 
 /// The languages e-mails are translated into (besides English).
-const CATALOGS: [(&str, &str); 3] =
-    [("de", include_str!("../locales/de.json")), ("fr", include_str!("../locales/fr.json")), ("it", include_str!("../locales/it.json"))];
+const CATALOGS: [(&str, &str); 4] = [
+    ("de", include_str!("../locales/de.json")),
+    ("fr", include_str!("../locales/fr.json")),
+    ("it", include_str!("../locales/it.json")),
+    ("ru", include_str!("../locales/ru.json")),
+];
 
 fn catalogs() -> &'static HashMap<&'static str, HashMap<String, String>> {
     static C: OnceLock<HashMap<&'static str, HashMap<String, String>>> = OnceLock::new();
@@ -89,6 +93,7 @@ pub fn day_time(lang: &str, at: chrono::NaiveDateTime) -> String {
         "de" => ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
         "fr" => ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."],
         "it" => ["lun", "mar", "mer", "gio", "ven", "sab", "dom"],
+        "ru" => ["пн", "вт", "ср", "чт", "пт", "сб", "вс"],
         _ => ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     };
     format!("{} {}", days[at.weekday().num_days_from_monday() as usize], at.format("%H:%M"))
@@ -102,6 +107,7 @@ mod tests {
     fn languages_and_fallbacks() {
         assert_eq!(lang([Some("de-CH")]), "de");
         assert_eq!(lang([Some("de-x-du")]), "de");
+        assert_eq!(lang([Some("ru-RU")]), "ru");
         assert_eq!(lang([None, Some("fr")]), "fr");
         assert_eq!(lang([Some("es"), Some("it")]), "it", "a language without e-mails, then the workspace's");
         assert_eq!(lang([Some("en"), Some("de")]), "en");
@@ -110,6 +116,7 @@ mod tests {
         assert_eq!(tr("xx", "Hi {name},", &[("name", "Max")]), "Hi Max,");
         let at = chrono::NaiveDate::from_ymd_opt(2026, 11, 12).unwrap().and_hms_opt(14, 5, 0).unwrap();
         assert_eq!((day_time("en", at), day_time("de", at)), ("Thu 14:05".to_string(), "Do 14:05".to_string()));
+        assert_eq!(day_time("ru", at), "чт 14:05");
     }
 
     /// Every text the code passes to `tr` is in every catalog, with its placeholders.

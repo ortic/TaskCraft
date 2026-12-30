@@ -13,7 +13,7 @@ export interface SlaGoal {
 }
 
 export function goalLabel(g: SlaGoal['goal']): string {
-  return g === 'response' ? t('First response') : t('Resolution')
+  return g === 'response' ? t('First response') : t('Resolution [[sla]]')
 }
 
 /** 90 → "1h 30m"; 3000 → "2d 2h" (calendar days for long spans). */

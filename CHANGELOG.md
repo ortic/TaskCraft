@@ -6,6 +6,10 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org/);
 
 ## [Unreleased]
 
+- **Russian**: the web app, the service desk portal, e-mails and chat messages speak Russian,
+  and search understands Russian word forms in workspaces whose default language is Russian.
+  Fixed along the way: the calendar's month title no longer capitalises every word, and the
+  *Open* buttons of share links and the service desk use the verb in every language.
 - **Search shows why an issue matched**: the command palette and issue lists mark the words found
   in titles and show the passage of the description, comment (`comment ~`) or file they were
   found in. REST `highlight=true` on `GET /search` and `GET /quick`. (#33)

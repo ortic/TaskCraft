@@ -53,7 +53,7 @@ function CopyLink({ url, label }: { url: string; label: string }) {
       >
         <Copy size={13} />
       </button>
-      <a className="icon-btn icon-btn-sm" href={url} target="_blank" rel="noreferrer" title={t('Open')} aria-label={t('Open {page} in a new tab', { page: label })}>
+      <a className="icon-btn icon-btn-sm" href={url} target="_blank" rel="noreferrer" title={t('Open [[action]]')} aria-label={t('Open {page} in a new tab', { page: label })}>
         <ExternalLink size={13} />
       </a>
     </span>
@@ -189,7 +189,7 @@ function SettingsForm({ project, data, onSaved }: { project: Project; data: Over
           <p className="faint small portal-set-p">{t('A summary and an e-mail address are always asked for. Signed-in requesters don’t need to give their address.')}</p>
           <div className="ps-grid-2">
             <ShowSelect id="portal-description" label={t('Description')} value={form.description} onChange={(v) => setForm({ description: v })} />
-            <ShowSelect id="portal-name" label={t('Name')} value={form.name} onChange={(v) => setForm({ name: v })} />
+            <ShowSelect id="portal-name" label={t('Name [[person]]')} value={form.name} onChange={(v) => setForm({ name: v })} />
           </div>
           <label className="ps-check portal-set-row">
             <input type="checkbox" checked={form.priority} onChange={(e) => setForm({ priority: e.target.checked })} />

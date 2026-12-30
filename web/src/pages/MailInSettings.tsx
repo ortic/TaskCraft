@@ -259,7 +259,7 @@ function SettingsForm({ project, data, onSaved }: { project: Project; data: Mail
               <thead>
                 <tr>
                   <th>{t('Received')}</th>
-                  <th>{t('From')}</th>
+                  <th>{t('From [[sender]]')}</th>
                   <th>{t('Subject')}</th>
                   <th>{t('Result')}</th>
                 </tr>
