@@ -3515,8 +3515,9 @@ schemas["TestReport"] = obj(
      "failures": arr(obj({"case": anyobj, "result": T_RESULT, "run": anyobj, "bugs": arr(T_ISSUE)}, ["result", "run", "bugs"]), "test cases whose latest result is failed or blocked"),
      "coverage": obj({"issues": num, "covered": num, "passing": d(num, "issues whose test cases all passed"), "withoutTestsCount": num, "failingCount": num,
                       "withoutTests": arr(anyobj, "at most 200"), "failing": arr(anyobj, "at most 200")}, ["issues", "covered", "passing", "withoutTests", "failing"]),
-     "ready": d(boolean, "there are runs, everything in them passed or was skipped, and no failure stands open")},
-    ["runs", "history", "flaky", "failures", "coverage", "ready"],
+     "results": d(obj({"passed": num, "failed": num, "blocked": num, "skipped": num}, ["passed", "failed", "blocked", "skipped"]), "how many test cases stand at each result, by their latest one in these runs"),
+     "ready": d(boolean, "there are runs with test cases, everything in them passed or was skipped, and no failure stands open; `results` tells passed from skipped")},
+    ["runs", "history", "flaky", "failures", "coverage", "results", "ready"],
 )
 T_CASE_IN = {"title": txt, "preconditions": ntxt("Markdown"), "kind": enum("steps", "scenario", desc="default: scenario when only a scenario is given"), "steps": arr(T_STEP, "at most 100"),
              "scenario": ntxt("Given / When / Then lines; each such line is a step in a run"), "priority": T_PRIORITY, "labels": arr(txt), "folderId": nuuid(),

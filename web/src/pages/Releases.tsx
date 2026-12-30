@@ -487,6 +487,16 @@ function ReleaseDialog({ project, version, onClose }: { project: Project; versio
   )
 }
 
+/** Whether the tests let a release go; skipped ones do, but they aren't called passed. */
+function ReadyBadge({ report }: { report: TestReport }) {
+  const { passed, skipped } = report.results
+  if (!report.ready) return <span className="badge badge-warning">{t('Not ready')}</span>
+  if (skipped === 0) return <span className="badge badge-accent">{t('All tests passed')}</span>
+  // skipped last, but an earlier run did execute them: the counts, not "none executed"
+  if (passed === 0 && report.runs.every((r) => r.counts.passed === 0)) return <span className="badge">{t('No tests executed')}</span>
+  return <span className={`badge ${passed ? 'badge-accent' : ''}`}>{`${passed} ${t('passed [[count]]')}, ${skipped} ${t('skipped [[count]]')}`}</span>
+}
+
 /** What the tests say about a release: its runs, open failures and the coverage of its issues. */
 function ReleaseTests({ projectKey, version }: { projectKey: string; version: Version }) {
   const q = useQuery({ queryKey: ['tests', projectKey, 'release', version.id], queryFn: () => api.get<TestReport>(`/versions/${version.id}/tests`) })
@@ -494,7 +504,7 @@ function ReleaseTests({ projectKey, version }: { projectKey: string; version: Ve
   return (
     <section className="rel-tests" aria-label={t('Tests of {name}', { name: version.name })}>
       <h3 className="rel-tests-h">
-        {t('Tests')} {q.data.ready ? <span className="badge badge-accent">{t('All tests passed')}</span> : <span className="badge badge-warning">{t('Not ready')}</span>}
+        {t('Tests')} <ReadyBadge report={q.data} />
       </h3>
       <CoverageSummary report={q.data} projectKey={projectKey} />
       {q.data.runs.length > 0 && <RunTable projectKey={projectKey} runs={q.data.runs} />}

@@ -29,6 +29,10 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org/);
   no longer ends up with the template's workflow. A project the import creates takes them
   instead of the template's. An export imported into the workspace it came from finds its
   people by their account. (#19)
+- **Release tests**: a release no longer says "All tests passed" when tests were skipped; it says
+  how many passed and how many were skipped, or that none were executed. The report has these
+  counts as `results` (each test case by its latest result). A release whose runs have no test
+  cases left isn't `ready` any more. (#36)
 
 ## [0.2.0] - 2026-12-04
 

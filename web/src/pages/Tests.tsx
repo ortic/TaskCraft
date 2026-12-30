@@ -68,6 +68,8 @@ export interface TestReport {
   flaky: { case: { id: string; key: string; title: string }; flips: number; results: TestResult[] }[]
   failures: { case: { id: string; key: string; title: string } | null; result: TestResult; run: { id: string; key: string; name: string }; bugs: { key: string; title: string; status: { name: string; category: string } }[] }[]
   coverage: { issues: number; covered: number; passing: number; withoutTestsCount: number; failingCount: number; withoutTests: { key: string; title: string }[]; failing: { key: string; title: string; failing: number }[] }
+  /** test cases by their latest result in these runs */
+  results: { passed: number; failed: number; blocked: number; skipped: number }
   ready: boolean
 }
 

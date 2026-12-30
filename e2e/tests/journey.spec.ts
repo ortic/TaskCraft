@@ -854,6 +854,50 @@ test('search shows where the words were found', async ({ page }) => {
   await expect(page.locator('.palette').getByRole('button', { name: new RegExp(key) }).locator('mark')).toHaveText(['Database', 'database', 'connection'])
 })
 
+test('a release tells skipped tests from passed ones', async ({ page }) => {
+  await login(page)
+  await page.evaluate(async () => {
+    const call = async (method: string, path: string, body?: unknown) => {
+      const r = await fetch('/api' + path, { method, headers: { 'content-type': 'application/json', 'x-taskcraft': '1' }, body: body ? JSON.stringify(body) : undefined })
+      if (!r.ok) throw new Error(`${method} ${path}: ${r.status}`)
+      return r.status === 204 ? null : r.json()
+    }
+    const cases: string[] = []
+    for (const title of ['Badge one', 'Badge two']) cases.push((await call('POST', '/projects/WEB/tests', { title })).key)
+    // each release's runs: the results of the two cases
+    const releases: [string, string[][]][] = [
+      ['T-skipped', [['skipped']]],
+      ['T-mixed', [['passed', 'skipped']]],
+      ['T-passed', [['skipped', 'passed'], ['passed']]],
+      ['T-skipped-later', [['passed'], ['skipped']]],
+      ['T-failed', [['failed']]],
+    ]
+    for (const [name, runs] of releases) {
+      const version = await call('POST', '/projects/WEB/versions', { name })
+      for (const results of runs) {
+        const made = await call('POST', '/projects/WEB/test-runs', { caseIds: cases.slice(0, results.length), versionId: version.id })
+        const run = await call('GET', `/test-runs/${made.id}`)
+        for (const [i, result] of results.entries()) {
+          const rc = run.cases.find((c: { id: string; case: { key: string } }) => c.case.key === cases[i])
+          await call('PUT', `/test-run-cases/${rc.id}`, { result })
+        }
+      }
+    }
+  })
+  await page.goto('/projects/WEB/releases')
+  for (const [name, badge] of [
+    ['T-skipped', 'No tests executed'],
+    ['T-mixed', '1 passed, 1 skipped'],
+    ['T-passed', 'All tests passed'],
+    ['T-skipped-later', '0 passed, 1 skipped'],
+    ['T-failed', 'Not ready'],
+  ]) {
+    await page.getByRole('button', { name, exact: true }).click()
+    await expect(page.getByRole('region', { name: `Tests of ${name}`, exact: true }).locator('.rel-tests-h .badge')).toHaveText(badge)
+  }
+  await a11y(page, '.rel-tests')
+})
+
 test('command palette finds issues', async ({ page }) => {
   await login(page)
   await page.keyboard.press('Control+k')

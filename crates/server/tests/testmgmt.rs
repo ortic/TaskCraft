@@ -275,3 +275,46 @@ async fn cases_plans_runs_and_reports() {
     assert_eq!(send(&mia, Method::GET, app.url("/projects/WEB/tests"), Value::Null).await.0, 400);
     assert_eq!(send(&mia, Method::GET, app.url("/issues/WEB-1/tests"), Value::Null).await.0, 400);
 }
+
+/// What a release says of its tests (#36): skipped cases don't block it, but they aren't passed.
+#[tokio::test]
+async fn release_results_tell_skipped_from_passed() {
+    let app = spawn().await;
+    let admin = app.setup(false).await;
+    post(&admin, app.url("/projects"), json!({"key": "WEB", "name": "Website", "template": "scrum"})).await;
+    for title in ["Card payment", "Invoice payment", "Footer links"] {
+        post(&admin, app.url("/projects/WEB/tests"), json!({"title": title})).await;
+    }
+    // the release, its runs as (case, result), then [passed, failed, blocked, skipped] and ready
+    type Runs = &'static [&'static [(&'static str, &'static str)]];
+    let releases: [(&str, Runs, [i64; 4], bool); 6] = [
+        ("all skipped", &[&[("WEB-T1", "skipped")]], [0, 0, 0, 1], true),
+        ("mixed", &[&[("WEB-T1", "passed"), ("WEB-T2", "skipped")]], [1, 0, 0, 1], true),
+        ("all passed", &[&[("WEB-T1", "passed"), ("WEB-T2", "passed")]], [2, 0, 0, 0], true),
+        ("skipped, then passed", &[&[("WEB-T1", "skipped")], &[("WEB-T1", "passed")]], [1, 0, 0, 0], true),
+        ("failed and blocked", &[&[("WEB-T1", "failed"), ("WEB-T2", "blocked")]], [0, 1, 1, 0], false),
+        ("emptied", &[&[("WEB-T3", "passed")]], [1, 0, 0, 0], true),
+    ];
+    let mut version = String::new();
+    for (name, runs, counts, ready) in releases {
+        version = post(&admin, app.url("/projects/WEB/versions"), json!({"name": name})).await["id"].as_str().unwrap().to_string();
+        for cases in runs {
+            let keys: Vec<&str> = cases.iter().map(|c| c.0).collect();
+            let run = post(&admin, app.url("/projects/WEB/test-runs"), json!({"caseIds": keys, "versionId": version})).await;
+            let run = get(&admin, app.url(&format!("/test-runs/{}", run["id"].as_str().unwrap()))).await;
+            for (key, result) in *cases {
+                let rc = run["cases"].as_array().unwrap().iter().find(|c| c["case"]["key"] == *key).unwrap();
+                let url = app.url(&format!("/test-run-cases/{}", rc["id"].as_str().unwrap()));
+                assert_eq!(send(&admin, Method::PUT, url, json!({"result": result})).await.0, 200);
+            }
+        }
+        let rep = get(&admin, app.url(&format!("/versions/{version}/tests"))).await;
+        let [passed, failed, blocked, skipped] = counts;
+        assert_eq!(rep["results"], json!({"passed": passed, "failed": failed, "blocked": blocked, "skipped": skipped}), "{name}");
+        assert_eq!(rep["ready"], ready, "{name}");
+    }
+    // deleting a case takes its results along: the run of "emptied" has nothing left to go by
+    assert_eq!(send(&admin, Method::DELETE, app.url("/tests/WEB-T3"), Value::Null).await.0, 204);
+    let rep = get(&admin, app.url(&format!("/versions/{version}/tests"))).await;
+    assert_eq!((rep["runs"][0]["counts"]["total"].as_i64(), rep["ready"].as_bool()), (Some(0), Some(false)));
+}
