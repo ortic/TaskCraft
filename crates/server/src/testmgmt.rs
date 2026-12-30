@@ -1784,6 +1784,8 @@ async fn report(state: &AppState, user: &User, p: Uuid, key: &str, version: Opti
         let bugs = issue_lines(state, user, "i.id IN (SELECT issue_id FROM test_bugs WHERE run_case_id = $1)", *rc).await?;
         failures.push(json!({"case": case_ref(case), "result": result, "run": {"id": run, "key": format!("{key}-R{number}"), "name": name}, "bugs": bugs}));
     }
+    // by each case's latest result, so a case skipped in one run and passed in the next has passed
+    let latest = |r: &str| open.iter().filter(|o| o.2 == r).count();
     // coverage: the release's issues (or, without one, the project's open ones) and their tests
     let issues: Vec<(Uuid, String, String, String, i64, i64, i64)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT i.id, p.key || '-' || i.number, i.title, s.category,
@@ -1819,7 +1821,9 @@ async fn report(state: &AppState, user: &User, p: Uuid, key: &str, version: Opti
         "failures": failures,
         "coverage": {"issues": total, "covered": covered, "passing": passing, "withoutTests": without, "failing": failing,
                      "withoutTestsCount": issues.iter().filter(|i| i.4 == 0).count(), "failingCount": issues.iter().filter(|i| i.5 > 0).count()},
-        "ready": failures.is_empty() && runs.iter().all(|r| r.total == r.passed + r.skipped) && !runs.is_empty(),
+        "results": {"passed": latest("passed"), "failed": latest("failed"), "blocked": latest("blocked"), "skipped": latest("skipped")},
+        // a run whose cases were all deleted says nothing about the release
+        "ready": failures.is_empty() && runs.iter().all(|r| r.total == r.passed + r.skipped) && runs.iter().any(|r| r.total > 0),
     }))
 }
 

@@ -3385,5 +3385,6 @@
   "Ctrl+Enter to save · @ mentions · # issues · paste or drop files": "Ctrl+Enter zum Speichern · @ erwähnt Personen · # verweist auf Vorgänge · Dateien einfügen oder hineinziehen",
   "image": "Bild",
   "In a comment": "In einem Kommentar",
-  "In a file": "In einer Datei"
+  "In a file": "In einer Datei",
+  "No tests executed": "Keine Tests ausgeführt"
 }

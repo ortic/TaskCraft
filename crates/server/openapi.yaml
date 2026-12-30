@@ -24703,15 +24703,34 @@ components:
           - passing
           - withoutTests
           - failing
+        results:
+          type: object
+          properties:
+            passed:
+              type: integer
+            failed:
+              type: integer
+            blocked:
+              type: integer
+            skipped:
+              type: integer
+          required:
+          - passed
+          - failed
+          - blocked
+          - skipped
+          description: how many test cases stand at each result, by their latest one in these runs
         ready:
           type: boolean
-          description: there are runs, everything in them passed or was skipped, and no failure stands open
+          description: there are runs with test cases, everything in them passed or was skipped, and no failure stands open;
+            `results` tells passed from skipped
       required:
       - runs
       - history
       - flaky
       - failures
       - coverage
+      - results
       - ready
     AssetSummary:
       type: object

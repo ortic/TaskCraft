@@ -207,7 +207,8 @@ When the workspace uses test management, a project has **Tests** in its sidebar.
   keep flipping between passed and failed. Choose a release to see only its issues and runs.
 
 An issue lists its test cases with their latest results under *Tests*; a release shows its test
-runs and open failures next to its issues. Search with `hasTests = false`,
+runs and open failures next to its issues, and says whether all tests passed or how many were
+skipped. Search with `hasTests = false`,
 `testResult = failed` or `testRun = "Regression"`.
 
 ## Assets

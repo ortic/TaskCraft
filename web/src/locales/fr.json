@@ -3445,5 +3445,6 @@
   "Ctrl+Enter to save · @ mentions · # issues · paste or drop files": "Ctrl+Enter pour enregistrer · @ mentionne · # tickets · collez ou déposez des fichiers",
   "image": "image",
   "In a comment": "Dans un commentaire",
-  "In a file": "Dans un fichier"
+  "In a file": "Dans un fichier",
+  "No tests executed": "Aucun test exécuté"
 }
