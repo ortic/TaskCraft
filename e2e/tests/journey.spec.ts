@@ -475,7 +475,10 @@ test('git: a token for creating branches from issues', async ({ page }) => {
   let dialog = page.getByRole('dialog')
   await dialog.getByLabel(/address/i).first().fill('http://127.0.0.1:9/acme/web')
   await dialog.getByRole('button', { name: /^Connect/ }).click()
-  await page.getByRole('dialog').getByRole('button', { name: /Done|Close/ }).first().click()
+  // the secret's dialog by its name: until the server answers, the first dialog is still open and has a Close button too
+  dialog = page.getByRole('dialog', { name: /Set up the webhook/ })
+  await dialog.getByRole('button', { name: 'Close' }).first().click()
+  await expect(dialog).toBeHidden()
   // no Git server answers there: the token is tried when saved, and the dialog says so
   await page.getByRole('button', { name: 'Creating branches in acme/web' }).click()
   dialog = page.getByRole('dialog')
