@@ -6,6 +6,9 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org/);
 
 ## [Unreleased]
 
+- **Start without cloning**: `deploy/docker-compose.yml` runs the published image
+  `ghcr.io/ortic/taskcraft` with PostgreSQL; the README and the website start with it.
+
 ## [0.3.0] - 2026-12-31
 
 - **Russian**: the web app, the service desk portal, e-mails and chat messages speak Russian,

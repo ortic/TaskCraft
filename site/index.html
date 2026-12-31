@@ -187,11 +187,12 @@
       <article class="run">
         <div>
           <h3>Docker Compose</h3>
-          <p class="run-req">TaskCraft and PostgreSQL on one machine.</p>
+          <p class="run-req">TaskCraft and PostgreSQL on one machine, from the image <a href="https://github.com/ortic/TaskCraft/pkgs/container/taskcraft"><code>ghcr.io/ortic/taskcraft</code></a> (x86-64 and ARM).</p>
         </div>
-        <pre><code>git clone https://github.com/ortic/TaskCraft.git
-cd TaskCraft
-export TASKCRAFT_DB_PASSWORD=$(openssl rand -hex 16)
+        <pre><code>mkdir taskcraft &amp;&amp; cd taskcraft
+curl -LO \
+https://raw.githubusercontent.com/ortic/TaskCraft/master/deploy/docker-compose.yml
+echo "TASKCRAFT_DB_PASSWORD=$(openssl rand -hex 16)" &gt; .env
 docker compose up -d
 # open http://localhost:8788</code></pre>
       </article>

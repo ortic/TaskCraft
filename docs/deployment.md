@@ -17,8 +17,9 @@ kubectl apply -k deploy/kubernetes
 ```
 
 Replicas need no sticky sessions: live updates, scheduled automation, e-mail and webhook delivery
-coordinate through PostgreSQL. Build the image with `docker build -t <registry>/taskcraft .` and
-set it under `images:` in `kustomization.yaml`.
+coordinate through PostgreSQL. The manifests use the published image,
+`ghcr.io/ortic/taskcraft:latest`; set a version, or an image of your own (`docker build -t
+<registry>/taskcraft .`), under `images:` in `kustomization.yaml`.
 
 ## Backup and restore
 

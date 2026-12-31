@@ -33,3 +33,5 @@
 - New @tiptap/* packages: install the exact version the others are on (`npm install @tiptap/x@3.33.1`); a caret range pulls a newer core and npm fails with ERESOLVE.
 - Docs (split 2026-12-31, like WikiCraft): README stays short (intro, quick start, table of pages); details go to docs/*.md. A new page is
   linked from README.md and docs/README.md; new features go into docs/features.md, new settings into docs/configuration.md.
+- Deployment in this environment (2026-12-31): the published image runs from ~/deploy/taskcraft (docker compose, port 8788, own .env with the
+  database password) at the project's web address. Update: set the new version in its docker-compose.yml, back up, `docker compose pull && docker compose up -d`.

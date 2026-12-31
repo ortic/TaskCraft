@@ -28,17 +28,23 @@ The [full feature list](docs/features.md) has the details.
 
 ## Quick start (Docker)
 
-In a clone of this repository:
+The image [`ghcr.io/ortic/taskcraft`](https://github.com/ortic/TaskCraft/pkgs/container/taskcraft) runs on
+x86-64 and ARM. With PostgreSQL next to it, in a new directory:
 
 ```bash
+curl -LO https://raw.githubusercontent.com/ortic/TaskCraft/master/deploy/docker-compose.yml
 echo "TASKCRAFT_DB_PASSWORD=$(openssl rand -hex 16)" > .env   # keep this file: the database has this password
-docker compose up -d          # builds the image on first start (takes a while)
+docker compose up -d
 open http://localhost:8788    # the first visit sets up the workspace (with sample data if you like)
 ```
 
-Each [release](https://github.com/ortic/TaskCraft/releases/latest) also has a container image and
-Linux binaries; the [changelog](CHANGELOG.md) says what is new. For [Kubernetes](docs/deployment.md#kubernetes)
-there are manifests to start from.
+To update, make a [backup](docs/deployment.md#backup-and-restore), then run `docker compose pull && docker compose up -d`.
+`latest` is the newest release; `TASKCRAFT_VERSION=0.3.0` in `.env` stays with one version. The
+[changelog](CHANGELOG.md) says what is new.
+
+Other ways: Linux binaries with each [release](https://github.com/ortic/TaskCraft/releases/latest), manifests for
+[Kubernetes](docs/deployment.md#kubernetes), or `docker compose up -d` in a clone of this repository, which builds
+the image from source (needed for [SAML](docs/configuration.md#sign-in-sso-ldap--active-directory-saml)).
 
 ## Documentation
 
