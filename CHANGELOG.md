@@ -52,6 +52,8 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org/);
   Turning it off ends the sessions that skipped it. (#22)
 - **TLS to PostgreSQL**: connections to the database can be encrypted (`sslmode=require`,
   `verify-ca` or `verify-full` in the database URL). (#20)
+- **Documentation**: the README is short now; features, configuration, deployment, API, AI and the rest
+  have pages of their own under `docs/`, which the release archives include.
 - The navigation sidebar can be resized. (#23)
 - Personal areas are named in the first person: *My work*, *Waiting for my approval*, *My data*.
   (#29)

@@ -13,7 +13,7 @@ did; when the issue is a question that needs no change, the answer is the commen
 ## What you need
 
 1. **A model** on the server — the same connection AI assistance uses (`TASKCRAFT_AI_PROVIDER`,
-   `TASKCRAFT_AI_API_KEY`, `TASKCRAFT_AI_MODEL`; see *AI assistance* in the README). An agent can
+   `TASKCRAFT_AI_API_KEY`, `TASKCRAFT_AI_MODEL`; see [AI assistance](ai.md#ai-assistance)). An agent can
    name another model on that connection.
 2. **A repository with API access** — *Project settings → Integrations → Git → Create
    branches…* (the token TaskCraft creates branches and pull requests with).

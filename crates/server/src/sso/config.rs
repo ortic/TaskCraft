@@ -9,7 +9,7 @@ use clap::Args;
 #[derive(Debug, Clone, Default, Args)]
 #[command(next_help_heading = "Sign-in (SSO, LDAP, SAML)")]
 pub struct SsoConfig {
-    /// External sign-in providers as a JSON list (OIDC, GitHub, LDAP, SAML; see README).
+    /// External sign-in providers as a JSON list (OIDC, GitHub, LDAP, SAML; see docs/configuration.md).
     #[arg(long, env = "TASKCRAFT_AUTH_PROVIDERS", hide_env_values = true)]
     pub auth_providers: Option<String>,
 

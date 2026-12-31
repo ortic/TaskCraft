@@ -31,7 +31,7 @@ services:
       # documentation next to the work (optional)
       # TASKCRAFT_WIKICRAFT_URL: https://wiki.example.com
       # TASKCRAFT_WIKICRAFT_TOKEN: wct_...
-      # single sign-on (optional, see README "Sign-in"); redirect URIs: <base URL>/api/auth/sso/<id>/callback
+      # single sign-on (optional, see docs/configuration.md, "Sign-in"); redirect URIs: <base URL>/api/auth/sso/<id>/callback
       # TASKCRAFT_GOOGLE_CLIENT_ID: ....apps.googleusercontent.com
       # TASKCRAFT_GOOGLE_CLIENT_SECRET: ...
       # TASKCRAFT_GOOGLE_ALLOWED_DOMAINS: example.com

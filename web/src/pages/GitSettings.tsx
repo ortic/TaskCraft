@@ -365,7 +365,7 @@ function SecretDialog({ hook, projectKey, onClose }: { hook: Hook; projectKey: s
         )}
         {hook.provider === 'generic' && (
           <>
-            <p className="ps-mt-0">{t('Send a POST with JSON to the webhook address, with the secret in the X-TaskCraft-Token header (or an HMAC-SHA256 signature of the body in X-Hub-Signature-256: sha256=…). Fields: commits, branch and pullRequest, all optional (see the README).')}</p>
+            <p className="ps-mt-0">{t('Send a POST with JSON to the webhook address, with the secret in the X-TaskCraft-Token header (or an HMAC-SHA256 signature of the body in X-Hub-Signature-256: sha256=…). Fields: commits, branch and pullRequest, all optional (see the documentation).')}</p>
             <pre className="ps-mono small" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', margin: 0 }}>{example}</pre>
           </>
         )}

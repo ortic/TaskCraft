@@ -157,7 +157,7 @@ function SettingsForm({ project, data, onSaved }: { project: Project; data: Mail
           <div className="ps-warn">
             <TriangleAlert size={18} aria-hidden />
             <div>
-              {t('This server doesn’t receive e-mail yet. A server admin sets TASKCRAFT_IMAP_URL (a mailbox TaskCraft reads every minute) or TASKCRAFT_MAIL_IN_TOKEN (for a mail server that hands messages over); the README explains both.')}
+              {t('This server doesn’t receive e-mail yet. A server admin sets TASKCRAFT_IMAP_URL (a mailbox TaskCraft reads every minute) or TASKCRAFT_MAIL_IN_TOKEN (for a mail server that hands messages over); the documentation explains both.')}
             </div>
           </div>
         )}

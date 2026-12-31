@@ -274,8 +274,8 @@ and mute the kinds you don't want.
 - **Security**: change your password; set up **two-factor authentication** with an authenticator
   app (with recovery codes) and/or **passkeys**, which can also sign you in without a password;
   see where you're signed in and sign out other browsers.
-- **API tokens** for scripts and assistants (read-only or read/write); see the API section of the
-  README and the built-in API reference.
+- **API tokens** for scripts and assistants (read-only or read/write); see
+  [API and webhooks](api.md) and the built-in API reference.
 - **WikiCraft**: connect your own WikiCraft account to see page titles you have access to.
 - **My data**: download everything TaskCraft keeps about you as JSON.
 

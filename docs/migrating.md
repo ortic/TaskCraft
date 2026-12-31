@@ -2,7 +2,7 @@
 
 How to plan and run a move to TaskCraft: from **Jira** (its XML site backup), from **GitHub**,
 **GitLab** or **Redmine** (through their APIs), from a **CSV** file, or a single project from
-**another TaskCraft** — and the documentation from **Confluence** into WikiCraft, next to it. The [README](../README.md#migrating-from-another-tracker) describes each
+**another TaskCraft** — and the documentation from **Confluence** into WikiCraft, next to it. [Importing](importing.md) describes each
 importer in detail — what it reads and how every field maps; this guide is the plan around it.
 
 - [Before you start](#before-you-start)
@@ -106,7 +106,7 @@ to the imported pages. It has a dry run and update imports, like TaskCraft's. Se
 own migration guide for the details.
 
 Then connect the two (`TASKCRAFT_WIKICRAFT_URL`, see the
-[WikiCraft integration](../README.md#wikicraft-integration)): issues show their linked pages with
+[WikiCraft integration](integrations.md#wikicraft)): issues show their linked pages with
 live titles, pages can be created from issues, sprints and releases, and each project can get its
 wiki space. Keep the issue keys when importing from Jira, so keys mentioned in the imported pages
 still name the same issues.

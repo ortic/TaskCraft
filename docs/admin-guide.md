@@ -2,7 +2,7 @@
 
 For workspace owners and administrators, and for project admins. It walks through the settings in
 the app; server configuration (environment variables, sign-in providers, e-mail, storage) is in
-the [README](../README.md#configuration).
+[Configuration](configuration.md).
 
 - [Roles at a glance](#roles-at-a-glance)
 - [Setting up the workspace](#setting-up-the-workspace)
@@ -163,7 +163,7 @@ a REST API (`/api/asset-sets`, `/api/assets`) and the MCP tool `find_assets`.
 
 Sign-in methods are configured on the server: passwords, OpenID Connect, GitHub, LDAP / Active
 Directory and SAML, and whether password sign-in is allowed at all — see
-[Sign-in](../README.md#sign-in-sso-ldap--active-directory-saml). People can add an authenticator
+[Sign-in](configuration.md#sign-in-sso-ldap--active-directory-saml). People can add an authenticator
 app and passkeys themselves; *Two-factor authentication* in the overview makes it required.
 Sessions end after `TASKCRAFT_SESSION_DAYS`, and after `TASKCRAFT_SESSION_IDLE_MINUTES` without a
 request when that's set.
@@ -238,12 +238,12 @@ reports can then include the whole tree.
   Chat). Private issues and restricted comments never go to chat channels. Failed deliveries are
   retried; each webhook shows how its last delivery went.
 - **WikiCraft**: pages linked to issues with live titles, a project's wiki space, pages created
-  from issues, sprints and releases — see [WikiCraft integration](../README.md#wikicraft-integration).
+  from issues, sprints and releases — see [WikiCraft integration](integrations.md#wikicraft).
 - **AI assistants** through the built-in MCP server, with each person's own permissions — see
-  [AI assistants (MCP)](../README.md#ai-assistants-mcp).
+  [AI assistants (MCP)](ai.md#ai-assistants-mcp).
 - **AI assistance**: once the server has a model — Claude through the Anthropic API, or a model
   running in your own network (Ollama, llama.cpp, vLLM, LM Studio, LocalAI) or at another
-  OpenAI-compatible service, see [AI assistance](../README.md#ai-assistance) — people can
+  OpenAI-compatible service, see [AI assistance](ai.md#ai-assistance) — people can
   summarize long threads and search in plain words. Only what the person asking may read is
   sent, and only when they ask; each person gets `TASKCRAFT_AI_PER_HOUR` requests an hour.
   *Features* shows which model is set up and lets you turn it off for the workspace.
@@ -286,11 +286,11 @@ script straight into an automation rule to compute fields of the issue. How to w
 - **Upgrades**: start the new version; database migrations run on start. Take a backup first.
 - **Backups**: `taskcraft backup FILE` writes the whole workspace with its files in one consistent
   file while the server runs; `taskcraft restore FILE` loads it into an empty database — see
-  [Backup and restore](../README.md#backup-and-restore). A single project moves with *Export
+  [Backup and restore](deployment.md#backup-and-restore). A single project moves with *Export
   project*.
 - **Monitoring**: `/api/health` (the process), `/api/ready` (with the database), Prometheus metrics
   at `/api/metrics` with `TASKCRAFT_METRICS_TOKEN`, JSON logs with `TASKCRAFT_LOG_FORMAT=json` —
-  see [Monitoring](../README.md#monitoring).
+  see [Monitoring](deployment.md#monitoring).
 - **Several replicas** share the database and the file storage (S3-compatible); background work
   (e-mails, schedules, imports) is coordinated through the database.
 - **Size**: the scale check in CI keeps the main pages of a workspace with 100 000 issues under a

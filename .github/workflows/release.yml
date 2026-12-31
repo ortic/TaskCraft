@@ -156,7 +156,7 @@ jobs:
         run: |
           name="taskcraft-${{ needs.check.outputs.version }}-${{ matrix.target }}"
           mkdir -p "dist/$name"
-          cp target/release/taskcraft target/release/tc target/release/taskcraft-runner README.md LICENSE-MIT LICENSE-APACHE CHANGELOG.md "dist/$name/"
+          cp -r target/release/taskcraft target/release/tc target/release/taskcraft-runner README.md docs LICENSE-MIT LICENSE-APACHE CHANGELOG.md "dist/$name/"
           tar -C dist -czf "dist/$name.tar.gz" "$name"
           (cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
       - uses: actions/upload-artifact@v4

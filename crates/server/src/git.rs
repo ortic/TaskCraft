@@ -337,7 +337,7 @@ pub fn parse_gitlab(event: &str, v: &Value, repo_url: &str) -> Result<Option<Act
     }))
 }
 
-/// The generic format (see the README): `commits`, `branch` and `pullRequest`, all optional.
+/// The generic format (see docs/integrations.md): `commits`, `branch` and `pullRequest`, all optional.
 pub fn parse_generic(v: &Value, repo_url: &str) -> Result<Activity, String> {
     if !v.is_object() {
         return Err("expected a JSON object with commits, branch or pullRequest".into());

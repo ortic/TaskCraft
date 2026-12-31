@@ -18,7 +18,7 @@ data:
   TASKCRAFT_MAIL_FROM: "TaskCraft <tasks@example.com>"
   # documentation next to the work (optional; the token goes into the secret)
   # TASKCRAFT_WIKICRAFT_URL: "https://wiki.example.com"
-  # single sign-on (optional, see README "Sign-in"); client secrets go into the secret
+  # single sign-on (optional, see docs/configuration.md, "Sign-in"); client secrets go into the secret
   # TASKCRAFT_OIDC_ISSUER: "https://sso.example.com/realms/acme"
   # TASKCRAFT_OIDC_CLIENT_ID: "taskcraft"
   # TASKCRAFT_DISABLE_PASSWORD_LOGIN: "true"
