@@ -2,7 +2,7 @@
 openapi: 3.1.0
 info:
   title: TaskCraft API
-  version: 0.2.0
+  version: 0.3.0
   summary: Self-hosted issue and project management
   description: "Everything the TaskCraft web app does, as a REST API with JSON bodies.\n\n## Base paths\n\n`/api/v1` is the\
     \ versioned base path for integrations; the web app calls the same API under `/api`. The paths in this\ndocument are relative\

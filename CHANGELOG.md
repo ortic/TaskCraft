@@ -6,6 +6,8 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org/);
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+
 - **Russian**: the web app, the service desk portal, e-mails and chat messages speak Russian,
   and search understands Russian word forms in workspaces whose default language is Russian.
   Fixed along the way: the calendar's month title no longer capitalises every word, and the
@@ -37,6 +39,23 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org/);
   how many passed and how many were skipped, or that none were executed. The report has these
   counts as `results` (each test case by its latest result). A release whose runs have no test
   cases left isn't `ready` any more. (#36)
+- **Spanish**: the web app speaks Spanish; e-mails and chat messages don't yet. (#30)
+- **German with *Sie* or *du***: *Deutsch (Sie)* and *Deutsch (Du)* are separate languages to pick.
+  When neither the profile nor the workspace sets a language, a German browser now gets *du*.
+  (#25, #26)
+- **Workspace branding in the browser**: the workspace's logo shows in browser tabs, on the sign-in
+  pages and at the usual favicon addresses. (#21, #31, #32)
+- **Who creates projects**: a workspace setting lets only workspace admins create or clone
+  projects. (#24)
+- **Two-factor after single sign-on**: workspaces can skip TaskCraft's own two-factor step for
+  people who come from the SSO provider; password sign-ins still follow the two-factor policy.
+  Turning it off ends the sessions that skipped it. (#22)
+- **TLS to PostgreSQL**: connections to the database can be encrypted (`sslmode=require`,
+  `verify-ca` or `verify-full` in the database URL). (#20)
+- The navigation sidebar can be resized. (#23)
+- Personal areas are named in the first person: *My work*, *Waiting for my approval*, *My data*.
+  (#29)
+- Issues dropped quickly on the board or in the backlog no longer stay where they were.
 
 ## [0.2.0] - 2026-12-04
 

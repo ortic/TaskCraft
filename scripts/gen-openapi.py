@@ -4087,7 +4087,7 @@ def document():
         "openapi": "3.1.0",
         "info": {
             "title": "TaskCraft API",
-            "version": "0.2.0",
+            "version": "0.3.0",
             "summary": "Self-hosted issue and project management",
             "description": INFO_DESCRIPTION.strip(),
             "license": {"name": "MIT OR Apache-2.0", "identifier": "MIT OR Apache-2.0"},
